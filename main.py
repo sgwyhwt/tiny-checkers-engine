@@ -95,7 +95,8 @@ def sr(B,d,dp,a,b,pl):
   ms=gen(B,d)
   if not ms:return -9999+pl
   s=-99999
- if len(ms)>1:ms.sort(key=lambda m:len(m[1])*99999+H[m[0][0]*32+m[0][-1]],reverse=True)
+ ms.sort(key=lambda m:len(m[1])*99999+H[m[0][0]*32+m[0][-1]],reverse=True)
+ if en and en[3] in ms:ms.remove(en[3]);ms.insert(0,en[3])
  bm=None;ao=a
  for m in ms:
   x=ap(B,m,d)
@@ -104,8 +105,7 @@ def sr(B,d,dp,a,b,pl):
    v=-sr(B,-d,dp-1,-a-1,-a,pl+1);w=a<v<b
    if w:v=-sr(B,-d,dp-1,-b,-a,pl+1)
   un(B,m,x)
-  if w or v>=b:
-   if v>s:s=v;bm=m
+  if(w or v>=b)and v>s:s=v;bm=m
   if v>a:a=v
   if a>=b:
    if not m[1]:H[m[0][0]*32+m[0][-1]]+=dp*dp
@@ -119,7 +119,7 @@ def best(B,d,nc):
  if len(ms)==1:return ms[0],0
  pc=32-B.count(0)
  NB=5000 if pc>16 else 9000 if pc>10 else 16000
- if len(ms)>1:ms.sort(key=lambda m:len(m[1])*99999+H[m[0][0]*32+m[0][-1]],reverse=True)
+ ms.sort(key=lambda m:len(m[1])*99999+H[m[0][0]*32+m[0][-1]],reverse=True)
  bm=ms[0];bs=-99999
  for dp in range(1,13):
   NC=0
