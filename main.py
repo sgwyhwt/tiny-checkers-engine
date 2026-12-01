@@ -1,5 +1,5 @@
 import os,json,urllib.request as u
-E=os.environ;U=E['MAKEFUN_ENV_URL']
+U=os.environ['MAKEFUN_ENV_URL']
 def q(f,r):return r*4+(f-(r&1))//2
 N=[];J=[]
 for i in range(32):
@@ -72,7 +72,7 @@ def ap(B,m,d):
 def un(B,m,x):
  p=m[0];B[p[-1]]=0;B[p[0]]=x
  for c,v in m[1]:B[c]=v
-T={};NB=6000;NC=0
+T={};NC=0;H=[0]*1024
 class X(Exception):pass
 def sr(B,d,dp,a,b,pl):
  global NC
@@ -95,14 +95,16 @@ def sr(B,d,dp,a,b,pl):
   ms=gen(B,d)
   if not ms:return -9999+pl
   s=-99999
- if len(ms)>1 and ms[0][1]:ms.sort(key=lambda m:len(m[1]),reverse=True)
+ if len(ms)>1:ms.sort(key=lambda m:len(m[1])*100000+H[m[0][0]*32+m[0][-1]],reverse=True)
  if en and en[3] in ms:ms.remove(en[3]);ms.insert(0,en[3])
  bm=None;ao=a
  for m in ms:
   x=ap(B,m,d);v=-sr(B,-d,dp-1,-b,-a,pl+1);un(B,m,x)
   if v>s:s=v;bm=m
   if v>a:a=v
-  if a>=b:break
+  if a>=b:
+   if not m[1]:H[m[0][0]*32+m[0][-1]]+=dp*dp
+   break
  T[k]=(dp,s,0 if ao<s<b else 1 if s>=b else 2,bm)
  return s
 def best(B,d,nc):
@@ -111,11 +113,8 @@ def best(B,d,nc):
  if not ms:return None
  if len(ms)==1:return ms[0],0
  pc=32-B.count(0)
- NB=5000 if pc>16 else 9000 if pc>10 else 16000
- if nc>=39:
-  c=[m for m in ms if m[1]]
-  if c:ms=c
- if len(ms)>1 and ms[0][1]:ms.sort(key=lambda m:len(m[1]),reverse=True)
+ NB=4500 if pc>16 else 8000 if pc>10 else 12000
+ if len(ms)>1:ms.sort(key=lambda m:len(m[1])*100000+H[m[0][0]*32+m[0][-1]],reverse=True)
  bm=ms[0];bs=-99999
  for dp in range(1,13):
   NC=0
@@ -131,16 +130,15 @@ def best(B,d,nc):
 def nm(i):
  r=i//4;return chr(97+2*(i%4)+(r&1))+str(r+1)
 def post(p,o):
- r=u.Request(U+p,data=json.dumps(o).encode(),headers={'Content-Type':'application/json'})
+ r=u.Request(U+p,data=json.dumps(o).encode())
  with u.urlopen(r) as f:return json.load(f)
-MP={'.':0,'b':1,'B':2,'w':3,'W':4}
 def main():
  while 1:
   g=post('/game',{})
   if g.get('status')=='done':break
   n=g['game']
   while g.get('status')=='your_move':
-   p=g['position'].split();B=[MP[c] for c in p[0]];d=1 if p[1]=='b' else -1
+   p=g['position'].split();B=['.bBwW'.index(c) for c in p[0]];d=1 if p[1]=='b' else -1
    r=best(B,d,int(p[2]))
    if r is None:
     g=post('/resign',{'game':n});break
