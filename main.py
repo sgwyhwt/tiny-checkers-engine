@@ -95,12 +95,17 @@ def sr(B,d,dp,a,b,pl):
   ms=gen(B,d)
   if not ms:return -9999+pl
   s=-99999
- if len(ms)>1:ms.sort(key=lambda m:len(m[1])*100000+H[m[0][0]*32+m[0][-1]],reverse=True)
- if en and en[3] in ms:ms.remove(en[3]);ms.insert(0,en[3])
+ if len(ms)>1:ms.sort(key=lambda m:len(m[1])*99999+H[m[0][0]*32+m[0][-1]],reverse=True)
  bm=None;ao=a
  for m in ms:
-  x=ap(B,m,d);v=-sr(B,-d,dp-1,-b,-a,pl+1);un(B,m,x)
-  if v>s:s=v;bm=m
+  x=ap(B,m,d)
+  if m is ms[0]:v=-sr(B,-d,dp-1,-b,-a,pl+1);w=1
+  else:
+   v=-sr(B,-d,dp-1,-a-1,-a,pl+1);w=a<v<b
+   if w:v=-sr(B,-d,dp-1,-b,-a,pl+1)
+  un(B,m,x)
+  if w or v>=b:
+   if v>s:s=v;bm=m
   if v>a:a=v
   if a>=b:
    if not m[1]:H[m[0][0]*32+m[0][-1]]+=dp*dp
@@ -114,7 +119,7 @@ def best(B,d,nc):
  if len(ms)==1:return ms[0],0
  pc=32-B.count(0)
  NB=5000 if pc>16 else 9000 if pc>10 else 16000
- if len(ms)>1:ms.sort(key=lambda m:len(m[1])*100000+H[m[0][0]*32+m[0][-1]],reverse=True)
+ if len(ms)>1:ms.sort(key=lambda m:len(m[1])*99999+H[m[0][0]*32+m[0][-1]],reverse=True)
  bm=ms[0];bs=-99999
  for dp in range(1,13):
   NC=0
@@ -147,9 +152,6 @@ def main():
     g=post('/resign',{'game':n});break
    try:g=post('/move',{'game':n,'move':''.join(nm(i) for i in mv[0])})
    except Exception:
-    for lm in g.get('legal_moves',[]):
-     try:g=post('/move',{'game':n,'move':lm});break
-     except Exception:pass
-    else:
-     g=post('/resign',{'game':n});break
+    try:g=post('/move',{'game':n,'move':''.join(nm(i) for i in mv[0])})
+    except Exception:g=post('/resign',{'game':n});break
 main()
