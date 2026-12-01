@@ -113,7 +113,7 @@ def best(B,d,nc):
  if not ms:return None
  if len(ms)==1:return ms[0],0
  pc=32-B.count(0)
- NB=4500 if pc>16 else 8000 if pc>10 else 12000
+ NB=5000 if pc>16 else 9000 if pc>10 else 16000
  if len(ms)>1:ms.sort(key=lambda m:len(m[1])*100000+H[m[0][0]*32+m[0][-1]],reverse=True)
  bm=ms[0];bs=-99999
  for dp in range(1,13):
